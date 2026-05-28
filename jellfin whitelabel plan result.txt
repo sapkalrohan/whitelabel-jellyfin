@@ -1,0 +1,155 @@
+# Sapkalflix White-Label Plan for Jellyfin Server
+
+## Context
+
+User wants to white-label their local Jellyfin Server install at `A:\Program Files\Jellyfin\Server` so it presents as **"Sapkalflix"** with a robot mascot, and surfaces their Overseerr/Jellyseerr instance at `https://req.rohansapkal.com` as a sidebar link.
+
+Source icon pack: `D:\robot ico pack\` (Twemoji 🤖 set — favicons + apple-touch + android-chrome, square only). No wide banner / wordmark exists in the pack, so the login/sidebar banner will be replaced with a small square robot plus a "Sapkalflix" wordmark drawn via CSS.
+
+Approach: **hybrid** — replace logo/icon files directly, edit the three plain-text web files (`index.html`, `manifest.json`, `config.json`), and put cosmetic overrides (banner wordmark, optional color tweaks, login disclaimer) into the admin **Branding → Custom CSS** field. This keeps the durable update-survivable bits server-side while still fixing the tab title and PWA name, which Custom CSS alone cannot do.
+
+DLLs are explicitly out of scope — no changes to any `.dll`/`.exe` or compiled bundle (`.bundle.js`/`.chunk.js`).
+
+---
+
+## Critical Files
+
+### Web assets (replace icon files in-place; keep filenames identical)
+
+`A:\Program Files\Jellyfin\Server\jellyfin-web\`
+
+| Target file | Source from icon pack |
+| --- | --- |
+| `favicon.ico` | `favicon.ico` |
+| `favicon.bc8d51405ec040305a87.ico` (hashed copy actually referenced by `index.html`) | `favicon.ico` |
+| `bc8d51405ec040305a87.ico` (root duplicate) | `favicon.ico` |
+| `favicon.png` | `favicon-32x32.png` |
+| `touchicon.png` (180px) | `apple-touch-icon.png` |
+| `touchicon.f5bbb798cb2c65908633.png` (hashed, used by `index.html` `apple-touch-icon`) | `apple-touch-icon.png` |
+| `touchicon72.png` | downscale `android-chrome-192x192.png` to 72 (or accept browser scaling) |
+| `touchicon114.png` | downscale `android-chrome-192x192.png` to 114 |
+| `touchicon144.png` | downscale `android-chrome-192x192.png` to 144 |
+| `touchicon144.39209dd2362c0db7c673.png` (hashed, used by `index.html` `msapplication-TileImage`) | downscale to 144 |
+| `touchicon512.png` | `android-chrome-512x512.png` |
+| `favicons\touchicon72.png` / `touchicon114.png` / `touchicon144.png` / `touchicon512.png` (PWA manifest copies) | matching sizes as above |
+| `notificationicon.d6ecf2254db85ff3b545.png` | `favicon-32x32.png` (small badge) |
+| `assets\img\banner-light.png`, `assets\img\banner-dark.png` | `android-chrome-512x512.png` (transparent robot; wordmark added via CSS) |
+| `assets\img\icon-transparent.png` | `android-chrome-512x512.png` |
+| `banner-light.b113d4d1c6c07fcb73f0.png` (hashed copy referenced by CSS) | `android-chrome-512x512.png` |
+| `banner-dark.31011bc0c5e6acb07879.png` | `android-chrome-512x512.png` |
+| `icon-transparent.baba78f2a106d9baee83.png` | `android-chrome-512x512.png` |
+
+iOS PWA splashes under `assets\splash\` — **skipped** per user choice.
+
+Generate the missing 72/114/144 sizes via ImageMagick: `magick "D:\robot ico pack\android-chrome-512x512.png" -resize 144x144 touchicon144.png` (repeat for 72, 114). PowerShell's `System.Drawing` works too if ImageMagick isn't installed.
+
+### Web text files to edit
+
+**`A:\Program Files\Jellyfin\Server\jellyfin-web\index.html`** (single-line, plain HTML)
+- `<title>Jellyfin</title>` → `<title>Sapkalflix</title>`
+- `<meta name="application-name" content="Jellyfin">` → `... content="Sapkalflix">`
+
+**`A:\Program Files\Jellyfin\Server\jellyfin-web\manifest.json`**
+- `"name": "Jellyfin"` → `"Sapkalflix"`
+- `"short_name": "Jellyfin"` → `"Sapkalflix"`
+- `"description": "The Free Software Media System"` → `"Sapkalflix"` (or a tagline)
+
+**`A:\Program Files\Jellyfin\Server\jellyfin-web\config.json`** — set `menuLinks`:
+```json
+"menuLinks": [
+    { "name": "Request Media", "url": "https://req.rohansapkal.com", "icon": "movie" }
+]
+```
+The drawer already renders this list (AppDrawer component) — link opens in new tab with `target="_blank" rel="noopener noreferrer"`. No bundle edits.
+
+### Admin Dashboard → General → Branding → Custom CSS
+
+Paste the following block. It centers the square robot, overlays the "Sapkalflix" wordmark, and removes the now-redundant Jellyfin word from the page title area:
+
+```css
+/* Force the splash/login/header to display the square robot at a sane size */
+.splashLogo,
+.pageTitleWithDefaultLogo {
+    background-size: contain !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+}
+
+/* Add a "Sapkalflix" wordmark next to the small header logo */
+.pageTitleWithDefaultLogo::after {
+    content: "Sapkalflix";
+    display: inline-block;
+    margin-left: 0.4em;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    vertical-align: middle;
+    font-size: 1.1em;
+}
+
+/* Bigger wordmark under the login splash */
+.splashLogo {
+    position: relative;
+}
+.splashLogo::after {
+    content: "Sapkalflix";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1.6em;
+    text-align: center;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-size: 1.4em;
+    color: inherit;
+}
+```
+
+Optional: also set **Login Disclaimer** to something like `Welcome to **Sapkalflix**` for a friendly login subtitle.
+
+---
+
+## Pre-flight: Backup
+
+Before any change, copy `A:\Program Files\Jellyfin\Server\jellyfin-web\` to `jellyfin-web.bak\`. This is the only thing being modified on disk; the Branding CSS and Login Disclaimer are persisted server-side in `%PROGRAMDATA%\Jellyfin\Server\config\branding.xml` and don't need a file backup.
+
+---
+
+## Execution Order
+
+1. **Backup** `jellyfin-web\` to `jellyfin-web.bak\`.
+2. **Generate** the missing 72/114/144 robot PNGs from `android-chrome-512x512.png`.
+3. **Copy** icon files into all target paths in the table above (Copy-Item with `-Force`).
+4. **Edit** `index.html` (`<title>` + `application-name` meta).
+5. **Edit** `manifest.json` (`name`, `short_name`, `description`).
+6. **Edit** `config.json` (`menuLinks` array with Seerr entry).
+7. Restart the Jellyfin Server Windows service so the web client is re-served fresh, or just hard-refresh in the browser (Ctrl+F5 — the favicon and chunks are content-hashed, so the cache shouldn't matter, but the service worker may need a refresh).
+8. Log in to **Dashboard → General → Branding**, paste the Custom CSS, optionally set Login Disclaimer, click Save.
+
+---
+
+## Verification
+
+End-to-end checks once changes are applied:
+
+- [ ] **Tab title**: open the Jellyfin URL in a clean browser window — tab should read "Sapkalflix" (not "Jellyfin").
+- [ ] **Favicon**: tab favicon shows the robot 🤖 face (hard-refresh if browser kept the old one).
+- [ ] **Login page**: square robot icon shows where the Jellyfin wordmark used to be, with "Sapkalflix" rendered beneath it via CSS.
+- [ ] **Sidebar header (after login)**: small robot icon + "Sapkalflix" text appears in the navigation drawer header.
+- [ ] **Seerr link**: open the navigation drawer — a "Request Media" entry with a film-reel icon appears in the menu links section; clicking it opens `https://req.rohansapkal.com` in a new tab.
+- [ ] **PWA install** (optional): Chrome → "Install app" — installed app's name is "Sapkalflix", icon is the robot, and the Windows Start tile uses the robot.
+- [ ] **Android home-screen icon** (optional): add to home screen on a phone — icon is the robot, label is "Sapkalflix".
+- [ ] **No regression**: verify normal playback, library browse, and the admin dashboard still load — confirms no chunk/bundle files were inadvertently broken.
+
+---
+
+## Update Survival Notes
+
+When Jellyfin's web client updates (the `jellyfin-web` folder is replaced):
+- Icon files, `index.html`, `manifest.json`, `config.json` edits **will be lost** — re-apply them. Keep the icon pack and a copy of the edited `index.html`/`manifest.json`/`config.json` snippets in a scripts folder to re-run.
+- The admin **Branding Custom CSS** and **Login Disclaimer** are stored in `branding.xml` outside `jellyfin-web` and **persist across updates**.
+- The hashed filenames (e.g. `banner-light.b113d4d1c6c07fcb73f0.png`, `favicon.bc8d51405ec040305a87.ico`) **may change** on a web update — after each update, re-check `index.html` and the CSS files for the new hashes before re-replacing.
+
+Out of scope (will still say "Jellyfin"):
+- The admin-dashboard "About" footer (lives in a minified chunk; not touching per "don't look into the dlls / bundles" guidance).
+- Server-side API responses, RSS/UPnP/DLNA advertising names (those come from compiled server code).
+- The startup-error page (`ServerSetupApp\index.mstemplate.html`) — only seen if the server fails to boot.
