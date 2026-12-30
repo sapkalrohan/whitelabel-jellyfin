@@ -1,0 +1,30 @@
+/* Paste this in Jellyfin: Dashboard → Branding → Custom CSS. It is stored in Jellyfin's settings and survives updates. */
+
+/* Login page */
+.splashLogo {
+    background-size: contain !important;
+    background-repeat: no-repeat !important;
+    background-position: center center !important;
+    min-height: 80px;
+}
+
+/* Header: Jellyfin has a wide picture with its name here. A square icon would lie on top of your server's name,
+   so the picture goes and a small icon is shown instead. */
+.pageTitleWithDefaultLogo {
+    background-image: none !important;
+}
+
+.pageTitleWithDefaultLogo::after {
+    content: "";
+    display: inline-block;
+    width: 1.4em;
+    height: 1.4em;
+    background-image: url("touchicon.png");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    vertical-align: middle;
+    margin-left: 0.4em;
+    position: relative;
+    top: -0.05em;
+}

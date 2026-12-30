@@ -1,0 +1,16 @@
+# Add the marked lines to your own Jellyfin service. post_start needs Docker Compose 2.30 or newer.
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:12.4
+    ports: ["8096:8096"]
+    volumes:
+      - ./config:/config
+      - ./cache:/cache
+      - ./whitelabel-jellyfin:/branding:ro        # this repository
+    post_start:                                   # after every start, also after an update
+      - command: /branding/apply-branding.sh
+        user: root                                # the web client's files belong to root
+        environment:
+          BRAND: My Movies
+          MENU_LINKS: |
+            Request Media | https://requests.example.com | movie

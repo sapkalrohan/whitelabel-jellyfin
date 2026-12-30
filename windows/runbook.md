@@ -1,3 +1,6 @@
+> **Old.** This is how it was done with Jellyfin on Windows, until August 2026. It is kept for people who still run it that way and isn't
+> updated any more. With Docker, use the [README](../README.md): there it happens by itself. The icons are in `../icons/` now.
+
 # Sapkalflix Runbook — Jellyfin White-Label Operations
 
 > Operational reference for maintaining the Sapkalflix branding on the Jellyfin server.
@@ -17,7 +20,7 @@
 | Icon source | `D:\robot ico pack\` (Twemoji robot — square icons only) |
 | Pre-generated sizes | `D:\robot ico pack\generated\touchicon{72,114,144}.png` |
 | Brand name (tab + PWA) | **Sapkalflix** |
-| External sidebar link | `https://req.rohansapkal.com` (Jellyseerr) |
+| External sidebar link | `https://requests.example.com` (Jellyseerr) |
 
 **Constraint:** Do not modify `.dll`, `.exe`, or webpack bundles (`*.bundle.js`, `*.chunk.js`). All changes are limited to plain HTML/JSON/CSS/image files + admin Branding.
 
@@ -124,7 +127,7 @@ $cfg = "$web\config.json"
 "menuLinks": [
     {
       "name": "Request Media",
-      "url": "https://req.rohansapkal.com",
+      "url": "https://requests.example.com",
       "icon": "movie"
     }
   ]
@@ -194,7 +197,7 @@ Open the site → log in as admin → **Dashboard → General → Branding** →
 "menuLinks": [
     {
       "name": "Request Media",
-      "url": "https://req.rohansapkal.com",
+      "url": "https://requests.example.com",
       "icon": "movie"
     }
 ],
