@@ -69,7 +69,8 @@ magick logo.png -define icon:auto-resize=48,32,16 favicon.ico
   `/web/config.json`.
 - **Jellyfin on Windows:** the old guide is in [`windows/`](windows/runbook.md). It isn't updated any more.
 
-## Credits
-The robot is from [Twemoji](https://github.com/twitter/twemoji) (`1f916.svg`), copyright 2020 Twitter, Inc and other contributors,
-[CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/), made into icons in several sizes. Details: [`icons/about.txt`](icons/about.txt).
+## License and credits
+The script, the CSS and the texts are under the [MIT license](LICENSE). The icons aren't: the robot is from [Twemoji](https://github.com/twitter/twemoji) (`1f916.svg`), copyright 2020 Twitter, Inc and other contributors,
+[CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/), made into icons in several sizes.
+If you use them, keep that credit. Details: [`icons/about.txt`](icons/about.txt).
 This project isn't part of Jellyfin.
